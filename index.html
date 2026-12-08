@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Springboard Solutions · Lorie Clements, Expert EOS Implementer®</title>
+<meta name="description" content="Lorie Clements helps entrepreneurial companies run on EOS®, so the business grows with clarity and accountability, and you get your time back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#252525; --black:#111111; --gray:#E9E9E9; --white:#fff;
+  --o1:#FBA11B; --o2:#E87722; --o-text:#B4580F;
+  --grad:linear-gradient(135deg,var(--o1) 0%,var(--o2) 100%);
+  --muted:#5b5b5b; --line:rgba(37,37,37,.12);
+  --cut:clamp(40px,5vw,90px);
+  --pad:clamp(80px,10vw,150px);
+  --wrap:1200px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;font:400 1.0625rem/1.7 Roboto,system-ui,sans-serif;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:Montserrat,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.025em;margin:0;color:var(--black)}
+h1{font-size:clamp(2.6rem,5.6vw,4.75rem)}
+h2{font-size:clamp(2rem,3.8vw,3.25rem)}
+h3{font-size:clamp(1.3rem,1.8vw,1.6rem);letter-spacing:-.015em}
+p{margin:0}
+.wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* eyebrow */
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font:700 .78rem/1.2 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--o-text);margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:3px;border-radius:3px;background:var(--grad)}
+.dark .eyebrow{color:var(--o1)}
+
+/* buttons */
+.btn{--h:56px;display:inline-flex;align-items:center;gap:12px;height:var(--h);padding:0 28px;border-radius:999px;font:700 .95rem/1 Montserrat,sans-serif;text-decoration:none;letter-spacing:.01em;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s,color .25s;white-space:nowrap}
+.btn svg{width:18px;height:18px;transition:transform .35s var(--ease)}
+.btn:hover{transform:translateY(-3px)}
+.btn:hover svg{transform:translate(3px,-3px)}
+.btn-primary{background:var(--grad);color:var(--black);box-shadow:0 10px 30px -10px rgba(232,119,34,.65)}
+.btn-primary:hover{box-shadow:0 18px 40px -12px rgba(232,119,34,.8)}
+.btn-ghost{color:var(--black);border:2px solid var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:#fff}
+.btn-dark{background:var(--black);color:#fff}
+.btn-dark:hover{box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+.btn-sm{--h:46px;padding:0 22px;font-size:.88rem}
+
+/* diagonal cuts: each cut section rises over the one before it */
+.cut{position:relative;margin-top:calc(var(--cut) * -1);padding-top:calc(var(--pad) + var(--cut));clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%)}
+section{position:relative;padding-block:var(--pad)}
+
+/* photo placeholders */
+.ph{position:relative;display:grid;place-items:center;overflow:hidden;background:
+  repeating-linear-gradient(135deg,rgba(37,37,37,.045) 0 14px,transparent 14px 28px),#d9d9d9;color:#555;text-align:center}
+.ph-label{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;max-width:300px;font:600 .8rem/1.45 Montserrat,sans-serif;letter-spacing:.04em}
+.ph-label svg{width:34px;height:34px;opacity:.55}
+.ph-label small{display:block;font:500 .68rem/1 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* ========== 1. HEADER ========== */
+.hdr{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s,height .3s}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:96px;transition:height .3s var(--ease)}
+.hdr.scrolled{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
+.hdr.scrolled .wrap{height:76px}
+.logo img{height:54px;width:auto;transition:height .3s var(--ease)}
+.hdr.scrolled .logo img{height:46px}
+.nav{display:flex;gap:30px}
+.nav a{position:relative;font:600 .9rem/1 Montserrat,sans-serif;text-decoration:none;color:var(--ink);padding:8px 0}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav a:hover::after{transform:scaleX(1)}
+.burger{display:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--ink);cursor:pointer;place-items:center}
+.burger span{display:block;width:18px;height:2px;background:#fff;box-shadow:0 6px 0 #fff,0 -6px 0 #fff}
+.mnav{position:fixed;inset:0;z-index:60;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:40px 32px;transform:translateY(-100%);transition:transform .5s var(--ease)}
+.mnav.open{transform:none}
+.mnav a{font:800 2rem/1.3 Montserrat,sans-serif;color:#fff;text-decoration:none}
+.mnav .btn{margin-top:28px;align-self:flex-start}
+.mnav .close{position:absolute;top:24px;right:24px;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:none;color:#fff;font-size:1.4rem;cursor:pointer}
+
+/* ========== 2. HERO ========== */
+.hero{padding-top:calc(96px + clamp(40px,7vw,100px));padding-bottom:calc(var(--pad) + var(--cut));background:
+  radial-gradient(60% 70% at 100% 10%,rgba(251,161,27,.14),transparent 60%),#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,6vw,90px);align-items:center}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(1.1rem,1.4vw,1.25rem);color:var(--muted);max-width:540px;margin-top:28px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.hero-media{position:relative;padding:0 0 40px 40px}
+.hero-media .photo{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)}
+.hero-media .photo img{width:100%;height:100%;object-fit:cover}
+.hero-media .photo .ai-tag{top:auto;bottom:16px}
+.steps-deco{position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;gap:10px;z-index:-1}
+.steps-deco i{display:block;width:44px;border-radius:8px 8px 0 0;background:var(--grad);transform-origin:bottom;animation:rise 1.2s var(--ease) both}
+.steps-deco i:nth-child(1){height:70px;opacity:.35;animation-delay:.3s}
+.steps-deco i:nth-child(2){height:130px;opacity:.6;animation-delay:.45s}
+.steps-deco i:nth-child(3){height:190px;animation-delay:.6s}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.badge-float{position:absolute;right:-16px;bottom:64px;width:108px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.35));animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* ========== 3. STATS ========== */
+.stats{background:var(--ink);color:#fff;padding-bottom:calc(clamp(64px,7vw,100px) + var(--cut));padding-top:calc(clamp(64px,7vw,100px) + var(--cut))}
+.stats .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat{padding:8px clamp(16px,2.5vw,36px);border-left:1px solid rgba(255,255,255,.14)}
+.stat:first-child{border-left:0;padding-left:0}
+.num{font:800 clamp(2.6rem,4.6vw,4rem)/1 Montserrat,sans-serif;letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.stat p{margin-top:12px;color:rgba(255,255,255,.72);font-size:1rem}
+.stat-split{display:flex;align-items:baseline;gap:12px}
+.stat-split + .stat-split{margin-top:8px}
+.stat-split .num{font-size:clamp(2rem,3vw,2.6rem)}
+.stat-split span.w{color:#fff;font:700 clamp(1rem,1.4vw,1.2rem)/1 Montserrat,sans-serif}
+
+/* ========== 4. PROBLEM ========== */
+.problem{background:#fff}
+.problem .head{max-width:820px}
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,56px);margin-top:clamp(48px,5vw,72px)}
+.pain{display:flex;gap:18px;align-items:flex-start;padding-top:28px;border-top:1px solid var(--line)}
+.pain .pi{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#FDF1E4;color:var(--o2);transition:background .3s,color .3s,transform .4s var(--ease)}
+.pain:hover .pi{background:var(--grad);color:var(--black);transform:translateY(-3px) rotate(-4deg)}
+.pain .pi svg{width:24px;height:24px}
+.pain p{font:600 1.15rem/1.45 Montserrat,sans-serif;letter-spacing:-.01em;color:var(--black);padding-top:4px}
+.statement{margin-top:clamp(80px,9vw,130px);max-width:1080px;font:800 clamp(1.9rem,4vw,3.4rem)/1.15 Montserrat,sans-serif;letter-spacing:-.03em;color:var(--black)}
+.statement .w{color:#d3d3d3;transition:color .4s}
+.statement .w.on{color:var(--black)}
+.statement .hl .w.on{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ========== 5. ABOUT ========== */
+.about{background:var(--gray)}
+.about .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(48px,7vw,110px);align-items:stretch}
+.portrait{position:relative;min-height:420px}
+.portrait img{position:absolute;top:0;bottom:0;left:0;width:calc(100% - 24px);height:100%;object-fit:cover;object-position:50% 25%;border-radius:28px;z-index:1}
+.portrait::before{content:"";position:absolute;top:32px;bottom:32px;right:0;width:60%;border-radius:28px;background:var(--grad)}
+.portrait figcaption{position:absolute;z-index:2;left:20px;bottom:20px;background:#fff;border-radius:14px;padding:12px 16px;font:700 .85rem/1.3 Montserrat,sans-serif}
+.portrait figcaption span{display:block;font:500 .75rem/1.3 Roboto,sans-serif;color:var(--muted)}
+.about .body p{color:#3d3d3d;font-size:1.1rem}
+.about .body p + p{margin-top:20px}
+.about h2{margin-bottom:28px}
+.creds{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 0;padding:0;list-style:none}
+.creds li{font:600 .82rem/1 Montserrat,sans-serif;background:#fff;border-radius:999px;padding:12px 16px;border:1px solid var(--line)}
+.badges{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:40px}
+.badges img{height:40px;width:auto;transition:transform .35s var(--ease)}
+.badges img:hover{transform:translateY(-3px)}
+.badges img.cepa{height:32px}
+.badges img.wbenc{height:42px}
+
+/* ========== 6. HOW IT WORKS ========== */
+.how{background:#fff}
+.how .head{max-width:760px;margin-bottom:clamp(56px,6vw,90px)}
+.stairs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:end}
+.step{display:flex;flex-direction:column}
+.step .card{background:#fff;border:1px solid var(--line);border-radius:24px 24px 0 0;border-bottom:0;padding:34px 30px 30px;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.step:hover .card{transform:translateY(-8px);box-shadow:0 30px 60px -30px rgba(0,0,0,.25)}
+.step .n{font:800 3.4rem/1 Montserrat,sans-serif;letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step h3{margin:18px 0 12px}
+.step p{color:var(--muted)}
+.riser{background:var(--grad);border-radius:0 0 18px 18px;transform-origin:bottom;transform:scaleY(0);transition:transform 1s var(--ease)}
+.step:nth-child(1) .riser{height:40px}
+.step:nth-child(2) .riser{height:110px;transition-delay:.15s}
+.step:nth-child(3) .riser{height:180px;transition-delay:.3s}
+.stairs.in .riser{transform:scaleY(1)}
+.step:nth-child(3) .card{background:var(--ink);border-color:var(--ink)}
+.step:nth-child(3) h3{color:#fff}.step:nth-child(3) p{color:rgba(255,255,255,.72)}
+.how .ctas{margin-top:56px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* ========== 7. WHAT CHANGES ========== */
+.changes{background:var(--black);color:#fff}
+.changes h2{color:#fff}
+.changes .lead{max-width:720px;margin-bottom:clamp(44px,5vw,64px)}
+.bento{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.bc{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:330px;padding:28px;border-radius:24px;background:#1b1b1b;border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:opacity .9s var(--ease),transform .6s var(--ease),border-color .35s}
+.bc::before{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(232,119,34,.22),transparent 65%);opacity:0;transition:opacity .5s}
+.bc:hover{transform:translateY(-6px);border-color:rgba(251,161,27,.45)}
+.bc:hover::before{opacity:1}
+.c1,.c2{grid-column:span 3}.c3,.c4,.c5{grid-column:span 2}
+.bc h3{position:relative;color:#fff;font-size:clamp(1.15rem,1.6vw,1.4rem);line-height:1.25;max-width:22ch}
+.bc .n{display:block;font:700 .75rem/1 Montserrat,sans-serif;letter-spacing:.14em;color:var(--o1);margin-bottom:12px}
+.viz{position:relative;height:170px}
+/* 01 seats */
+.seats{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seats .row{display:flex;justify-content:space-between;width:min(100%,340px)}
+.seats .row.top{justify-content:center}
+.seat{display:grid;place-items:center;width:88px;height:44px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.25)}
+.seat i{width:26px;height:26px;border-radius:50%;background:var(--grad);transform:scale(0);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.tree{display:block;width:min(100%,340px);height:34px}
+.tree path{fill:none;stroke:rgba(255,255,255,.25);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.bc.in .seat i{transform:scale(1)}
+.seats .row:last-child .seat:nth-child(1) i{transition-delay:.35s}.seats .row:last-child .seat:nth-child(2) i{transition-delay:.5s}.seats .row:last-child .seat:nth-child(3) i{transition-delay:.65s}
+/* 02 vision */
+.vision .ring,.vision .core{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
+.vision .r3{width:170px;height:170px;border:1.5px solid rgba(255,255,255,.08)}
+.vision .r2{width:116px;height:116px;border:1.5px solid rgba(255,255,255,.14)}
+.vision .r1{width:62px;height:62px;border:1.5px solid rgba(251,161,27,.5)}
+.vision .core{width:20px;height:20px;background:var(--grad);box-shadow:0 0 0 8px rgba(251,161,27,.15)}
+.vision i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;transform:translate(var(--x),var(--y));transition:transform 1.2s var(--ease)}
+.bc.in .vision i{transform:translate(calc(var(--x)*.22),calc(var(--y)*.22))}
+/* 03 goals */
+.goals{display:flex;flex-direction:column;justify-content:center;gap:18px}
+.track{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.track b{display:block;height:100%;width:0;border-radius:99px;background:var(--grad);transition:width 1.3s var(--ease)}
+.track.long b{background:rgba(255,255,255,.55)}
+.bc.in .track b{width:var(--w)}
+.track:nth-child(2) b{transition-delay:.15s}.track:nth-child(3) b{transition-delay:.3s}
+/* 04 plan */
+.plan{display:flex;flex-direction:column;justify-content:center;gap:16px}
+.todo{display:flex;align-items:center;gap:14px}
+.todo .box{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.3);position:relative;transition:background .3s,border-color .3s}
+.todo .box::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid var(--black);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .3s}
+.todo .line{height:9px;border-radius:99px;background:rgba(255,255,255,.12)}
+.bc.in .todo .box{background:var(--grad);border-color:transparent}
+.bc.in .todo .box::after{transform:rotate(45deg) scale(1)}
+.todo:nth-child(1) .box,.todo:nth-child(1) .box::after{transition-delay:.3s}.todo:nth-child(2) .box,.todo:nth-child(2) .box::after{transition-delay:.6s}.todo:nth-child(3) .box,.todo:nth-child(3) .box::after{transition-delay:.9s}.todo:nth-child(4) .box,.todo:nth-child(4) .box::after{transition-delay:1.2s}
+/* 05 weekly */
+.weekly{display:flex;align-items:flex-end;gap:10px;padding-top:10px}
+.weekly span{flex:1;height:var(--h);border-radius:8px 8px 3px 3px;background:rgba(255,255,255,.14);transform-origin:bottom;transform:scaleY(0);transition:transform .9s var(--ease)}
+.weekly span:last-child{background:var(--grad)}
+.bc.in .weekly span{transform:scaleY(1)}
+.weekly span:nth-child(2){transition-delay:.08s}.weekly span:nth-child(3){transition-delay:.16s}.weekly span:nth-child(4){transition-delay:.24s}.weekly span:nth-child(5){transition-delay:.32s}.weekly span:nth-child(6){transition-delay:.4s}.weekly span:nth-child(7){transition-delay:.48s}
+
+/* ========== 8. RESULTS ========== */
+.results{background:#fff}
+.results .head{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:clamp(48px,5vw,72px)}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.q{display:flex;flex-direction:column;justify-content:space-between;gap:32px;background:var(--gray);border-radius:24px;padding:36px 32px;transition:transform .4s var(--ease),background .3s}
+.q:hover{transform:translateY(-8px)}
+.q blockquote{margin:0;font:700 1.2rem/1.45 Montserrat,sans-serif;letter-spacing:-.01em}
+.q blockquote::before{content:"\201C";display:block;font:800 4.5rem/.7 Montserrat,sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.q cite{font-style:normal;font-size:.95rem;color:var(--muted)}
+.q cite b{display:block;color:var(--black);font:700 1rem/1.4 Montserrat,sans-serif}
+.feature{margin-top:22px;display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(32px,5vw,70px);align-items:center;background:var(--ink);color:#fff;border-radius:28px;padding:clamp(36px,5vw,64px)}
+.feature .eyebrow{margin-bottom:16px}
+.feature p.big{font:700 clamp(1.3rem,2.2vw,1.85rem)/1.35 Montserrat,sans-serif;letter-spacing:-.015em}
+.feature cite{display:block;margin-top:18px;font-style:normal;color:rgba(255,255,255,.65)}
+.growth{display:flex;align-items:flex-end;gap:18px;height:240px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;height:100%}
+.bar i{display:block;width:100%;border-radius:14px 14px 4px 4px;transform-origin:bottom;transform:scaleY(0);transition:transform 1.3s var(--ease)}
+.bar:nth-child(1) i{height:43%;background:rgba(255,255,255,.18)}
+.bar:nth-child(2) i{height:100%;background:var(--grad);transition-delay:.2s}
+.growth.in .bar i{transform:scaleY(1)}
+.bar .v{font:800 1.8rem/1 Montserrat,sans-serif;letter-spacing:-.03em}
+.bar:nth-child(2) .v{color:var(--o1)}
+.bar small{color:rgba(255,255,255,.55);font-size:.8rem;text-transform:uppercase;letter-spacing:.12em}
+.logos{margin-top:clamp(56px,6vw,90px);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.logos .track{display:flex;gap:64px;width:max-content;animation:marquee 38s linear infinite}
+.logos:hover .track{animation-play-state:paused}
+.logos span{font:800 1.3rem/1 Montserrat,sans-serif;letter-spacing:-.01em;color:#9a9a9a;white-space:nowrap;transition:color .3s}
+.logos span:hover{color:var(--ink)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ========== 9. BEYOND EOS ========== */
+.beyond{background:var(--gray)}
+.beyond .head{margin-bottom:8px}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.bcard{display:flex;flex-direction:column;background:#fff;border-radius:28px;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.bcard:hover{transform:translateY(-10px);box-shadow:0 40px 70px -40px rgba(0,0,0,.35)}
+.bcard .media.call{background:#202124}
+.bcard .media.call img{object-fit:contain;object-position:50% 0}
+.bcard .media{position:relative;aspect-ratio:16/10.3;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+.bcard .media img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.bcard:hover .media img{transform:scale(1.05)}
+.ai-tag{position:absolute;top:14px;left:14px;background:rgba(17,17,17,.72);color:#fff;font:600 .66rem/1 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.bcard .in{padding:clamp(28px,3.5vw,44px);display:flex;flex-direction:column;gap:16px;flex:1}
+.bcard .tag{font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--o-text)}
+.bcard p{color:var(--muted)}
+.bcard .btn{margin-top:auto;align-self:flex-start}
+
+/* ========== 10. EXIT ========== */
+.exit{background:#fff;padding-block:clamp(70px,8vw,110px)}
+.exit .box{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,90px);align-items:center;border-top:3px solid transparent;border-image:var(--grad) 1;padding-top:48px}
+.exit h2{font-size:clamp(1.6rem,2.6vw,2.2rem)}
+.exit p{color:var(--muted)}
+.link-arrow{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font:700 .95rem/1 Montserrat,sans-serif;text-decoration:none;color:var(--black);border-bottom:2px solid var(--o2);padding-bottom:6px}
+.link-arrow svg{width:16px;height:16px;transition:transform .3s var(--ease)}
+.link-arrow:hover svg{transform:translate(3px,-3px)}
+
+/* ========== 11. FINAL CTA ========== */
+.final{background:var(--grad);text-align:center;overflow:hidden}
+.final .wrap{position:relative;max-width:820px}
+.rabbit{width:84px;mix-blend-mode:multiply;margin:0 auto 28px;animation:hop 3.2s var(--ease) infinite}
+@keyframes hop{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-18px) rotate(-6deg)}}
+.final h2{font-size:clamp(2.4rem,5vw,4.2rem)}
+.final p{font-size:1.2rem;margin:22px auto 0;max-width:560px;color:#2f2f2f}
+.final .btn{margin-top:40px}
+.contact-line{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin-top:32px;font:600 1rem/1.4 Montserrat,sans-serif}
+.contact-line a{text-decoration:none;border-bottom:1px solid rgba(17,17,17,.35)}
+.contact-line a:hover{border-color:var(--black)}
+
+/* ========== 12. FOOTER ========== */
+.ftr{background:#fff;color:#4a4a4a;padding:calc(90px + var(--cut)) 0 40px;font-size:1.05rem}
+.ftr .grid{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:clamp(40px,6vw,96px)}
+.ftr .flogo{height:68px;width:auto}
+.ftr .intro{margin-top:30px;max-width:440px;font-size:1.15rem;line-height:1.6;color:#3d3d3d}
+.ftr .actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.ftr .actions .btn{--h:58px;border-radius:14px}
+.ftr .chip{display:inline-flex;align-items:center;height:58px;padding:0 22px;border-radius:14px;background:#FDF1E4;color:var(--ink);font:500 1rem/1 Roboto,sans-serif;text-decoration:none;transition:background .25s}
+.ftr .chip:hover{background:#FBE2C6}
+.ftr h4{font:700 1.05rem/1.2 Montserrat,sans-serif;letter-spacing:-.01em;color:var(--black);margin:14px 0 30px}
+.ftr .navcols{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;list-style:none;margin:0;padding:0}
+.ftr .contact{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.ftr a{text-decoration:none;color:#4a4a4a;transition:color .25s}
+.ftr .navcols a:hover,.ftr .contact a:hover{color:var(--o-text)}
+.ftr .social{display:flex;gap:10px;margin-top:34px}
+.ftr .social a{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#FDF1E4;color:var(--ink);transition:background .25s,transform .3s var(--ease)}
+.ftr .social a:hover{background:var(--grad);transform:translateY(-3px)}
+.ftr .social svg{width:20px;height:20px}
+.ftr .base{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px 32px;margin-top:80px;padding-top:44px;border-top:1px solid var(--line);font-size:.95rem}
+.ftr .base nav{display:flex;gap:30px}
+.ftr .base a{color:var(--ink);border-bottom:1px solid rgba(232,119,34,.45);padding-bottom:2px}
+.ftr .base a:hover{border-color:var(--o2)}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width:1080px){
+  .nav{display:none}
+  .burger{display:grid}
+  .hdr .btn-hdr{display:none}
+}
+@media (max-width:900px){
+  .pains{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr 1fr}
+  .c1,.c2,.c5{grid-column:span 2}.c3,.c4{grid-column:span 1}
+  .hero .wrap,.about .wrap,.feature,.exit .box{grid-template-columns:1fr}
+  .hero-media{max-width:520px}
+  .stats .grid{grid-template-columns:1fr 1fr;row-gap:40px}
+  .stat:nth-child(3){border-left:0;padding-left:0}
+  .portrait{max-width:440px;aspect-ratio:1/1.05;min-height:0}
+  .stairs{grid-template-columns:1fr;gap:16px}
+  .step{flex-direction:row}
+  .step .card{flex:1;border-radius:24px 0 0 24px;border-bottom:1px solid var(--line);border-right:0}
+  .riser{border-radius:0 18px 18px 0;transform-origin:left;transform:scaleX(0);height:auto!important}
+  .step:nth-child(1) .riser{width:14px}.step:nth-child(2) .riser{width:34px}.step:nth-child(3) .riser{width:54px}
+  .stairs.in .riser{transform:scaleX(1)}
+  .quotes,.cards2{grid-template-columns:1fr}
+  .ftr .grid{grid-template-columns:1fr 1fr}
+  .ftr .grid > div:first-child{grid-column:1/-1}
+  .growth{height:200px}
+}
+@media (max-width:560px){
+  .wrap{width:calc(100% - 40px)}
+  .hdr .wrap{height:80px}
+  .logo img{height:44px}
+  .hero .ctas .btn{width:100%;justify-content:center}
+  .stats .grid{grid-template-columns:1fr}
+  .stat{border-left:0;padding-left:0;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.14)}
+  .stat:last-child{border-bottom:0}
+  .badge-float{width:88px;right:-6px;bottom:48px}
+  .hero-media{padding:0 0 30px 26px}
+  .steps-deco i{width:30px}
+  .ftr .grid{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr}
+  .c1,.c2,.c3,.c4,.c5{grid-column:auto}
+  .bc{min-height:290px}
+  .ftr .base{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .riser,.bar i{transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- 1. MENU -->
+<header class="hdr" id="top">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Springboard Solutions, home"><img src="assets/logo.png" alt="Springboard Solutions"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#about">About Lorie</a><a href="#eos">EOS</a><a href="#workshop">Workshop</a><a href="#speaking">Speaking</a><a href="#results">Results</a><a href="#contact">Contact</a>
+    </nav>
+    <a href="#contact" class="btn btn-primary btn-sm btn-hdr">Schedule Your Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <button class="burger" aria-label="Open menu" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+<div class="mnav" aria-hidden="true">
+  <button class="close" aria-label="Close menu">✕</button>
+  <a href="#about">About Lorie</a><a href="#eos">EOS</a><a href="#workshop">Workshop</a><a href="#speaking">Speaking</a><a href="#results">Results</a><a href="#contact">Contact</a>
+  <a href="#contact" class="btn btn-primary">Schedule Your Call</a>
+</div>
+
+<main>
+<!-- 2. HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow rv">Expert EOS Implementer® · San Diego &amp; Nationwide</span>
+      <h1 class="rv d1">Get your leadership team <em>rowing in the same direction.</em></h1>
+      <p class="sub rv d2">Lorie Clements helps entrepreneurial companies run on EOS®, so the business grows with clarity and accountability, and you get your time back.</p>
+      <div class="ctas rv d3">
+        <a href="#contact" class="btn btn-primary">Schedule Your Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        <a href="#eos" class="btn btn-ghost">See How EOS Works</a>
+      </div>
+    </div>
+    <div class="hero-media rv d2">
+      <div class="steps-deco" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="photo"><img src="assets/hero-session.jpg" alt="Facilitator leading a session with a leadership team around a conference table"><span class="ai-tag">AI mockup · replace with real photo</span></div>
+      <img class="badge-float" src="assets/eos-badge-crop.png" alt="Expert EOS Implementer® badge">
+    </div>
+  </div>
+</section>
+
+<!-- 3. NUMBERS -->
+<section class="stats dark cut" aria-label="Lorie by the numbers">
+  <div class="wrap grid">
+    <div class="stat rv"><span class="num" data-count="1000" data-suffix="+">1,000+</span><p>sessions led</p></div>
+    <div class="stat rv d1"><span class="num" data-count="100" data-suffix="+">100+</span><p>companies</p></div>
+    <div class="stat rv d2"><span class="num" data-count="700">700</span><p>leadership team members coached</p></div>
+    <div class="stat rv d3"><div class="stat-split"><span class="num" data-count="9">9</span><span class="w">industries</span></div><div class="stat-split"><span class="num" data-count="7">7</span><span class="w">countries</span></div></div>
+  </div>
+</section>
+
+<!-- 4. PROBLEM -->
+<section class="problem cut">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow rv">Sound familiar?</span>
+      <h2 class="rv d1">Running a business shouldn't feel like constant firefighting.</h2>
+    </div>
+    <div class="pains">
+      <div class="pain rv"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5 1.2 0 2.3.3 3.2.8"/><circle cx="17.5" cy="16" r="3"/><path d="M19.7 18.2 22 20.5"/></svg></span><p>You can't find the right people.</p></div>
+      <div class="pain rv d1"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6.5 6.5 4-4L21 16"/><path d="M15 16h6v-6"/></svg></span><p>Profit is down, and so is your motivation.</p></div>
+      <div class="pain rv d2"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.7-2.6-6.1-4.3-8.7-.5 1.9-1.6 3.2-2.9 3.9C12 6.6 10.6 4 8.5 2c.3 3.7-3.5 6.5-3.5 11.2C5 18.9 8 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3.1 0-2 1.8-3.1 3-4.9 1.2 1.8 3 2.9 3 4.9 0 1.8-1.3 3.1-3 3.1z"/></svg></span><p>Instead of working on your business, you're spending your days putting out fires, and the excitement you used to feel in the morning is gone.</p></div>
+    </div>
+    <p class="statement" data-split>There's a better way to run your company, and it starts with <span class="hl">a plan your whole team can follow.</span></p>
+  </div>
+</section>
+
+<!-- 5. ABOUT LORIE -->
+<section class="about cut" id="about">
+  <div class="wrap">
+    <figure class="portrait rv" style="margin:0">
+      <img src="assets/lorie-headshot.webp" alt="Portrait of Lorie Clements" width="1024" height="1024">
+      <figcaption>Lorie Clements<span>Expert EOS Implementer®</span></figcaption>
+    </figure>
+    <div class="body">
+      <span class="eyebrow rv">About Lorie</span>
+      <h2 class="rv d1">I've been where you are.</h2>
+      <p class="rv d2">Before I became an EOS Implementer, I ran EOS in three of my own businesses. I've been President of a transportation company, COO of a healthcare IT firm and CFO raising capital for solar power plants. I've led startups, private-equity-backed companies and turnarounds across 9 industries and 7 countries, and I've cut my own pay to keep my team together.</p>
+      <p class="rv">What I learned is simple: growth happens when the whole leadership team rows in the same direction. My style is kind, but intense. I'll ask the tough questions, and I'll hold your team to what it commits to.</p>
+      <ul class="creds rv" aria-label="Credentials">
+        <li>Expert EOS Implementer®</li><li>Certified Exit Planning Advisor (CEPA)</li><li>WBENC-Certified</li><li>MBA, Rice University</li><li>BBA in Finance, UT Austin</li>
+      </ul>
+      <div class="badges rv">
+        <img class="eos" src="assets/eos-badge-crop.png" alt="Expert EOS Implementer®">
+        <img class="cepa" src="assets/cepa-clear.png" alt="CEPA, Certified Exit Planning Advisor">
+        <img class="wbenc" src="assets/wbenc-clear.png" alt="Women Owned, certified by WBENC">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. HOW EOS WORKS -->
+<section class="how cut" id="eos">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow rv">How It Works</span>
+      <h2 class="rv d1">A proven system, not another management fad.</h2>
+    </div>
+    <div class="stairs">
+      <div class="step rv"><div class="card"><span class="n">01</span><h3>Schedule Your Call</h3><p>A short conversation to see where your business is today and whether EOS is the right fit.</p></div><div class="riser" aria-hidden="true"></div></div>
+      <div class="step rv d1"><div class="card"><span class="n">02</span><h3>Implement EOS®</h3><p>Your leadership team learns and applies simple, practical tools in a series of full-day sessions, one step at a time.</p></div><div class="riser" aria-hidden="true"></div></div>
+      <div class="step rv d2"><div class="card"><span class="n">03</span><h3>Get Results</h3><p>Your team gets aligned, accountable and focused, and the business runs with less of you in the middle of every decision.</p></div><div class="riser" aria-hidden="true"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. WHAT CHANGES -->
+<section class="changes dark cut">
+  <div class="wrap">
+    <div class="lead">
+      <span class="eyebrow rv">What changes</span>
+      <h2 class="rv d1">Free yourself from firefighting.</h2>
+    </div>
+    <ul class="bento">
+      <li class="bc c1 rv">
+        <div class="viz seats" aria-hidden="true">
+          <div class="row top"><span class="seat"><i></i></span></div>
+          <svg class="tree" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M150 0v20M39 20h222M39 20v20M150 20v20M261 20v20"/></svg>
+          <div class="row"><span class="seat"><i></i></span><span class="seat"><i></i></span><span class="seat"><i></i></span></div>
+        </div>
+        <h3><span class="n">01</span>The right people in the right seats</h3>
+      </li>
+      <li class="bc c2 rv d1">
+        <div class="viz vision" aria-hidden="true">
+          <span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span><span class="core"></span>
+          <i style="--x:-110px;--y:-40px"></i><i style="--x:100px;--y:-55px"></i><i style="--x:-80px;--y:55px"></i><i style="--x:120px;--y:45px"></i><i style="--x:0px;--y:-75px"></i>
+        </div>
+        <h3><span class="n">02</span>One clear vision your whole team shares</h3>
+      </li>
+      <li class="bc c3 rv">
+        <div class="viz goals" aria-hidden="true">
+          <div class="track"><b style="--w:82%"></b></div>
+          <div class="track"><b style="--w:58%"></b></div>
+          <div class="track long"><b style="--w:34%"></b></div>
+        </div>
+        <h3><span class="n">03</span>Short-term and long-term goals everyone owns</h3>
+      </li>
+      <li class="bc c4 rv d1">
+        <div class="viz plan" aria-hidden="true">
+          <div class="todo"><span class="box"></span><span class="line" style="width:78%"></span></div>
+          <div class="todo"><span class="box"></span><span class="line" style="width:62%"></span></div>
+          <div class="todo"><span class="box"></span><span class="line" style="width:70%"></span></div>
+          <div class="todo"><span class="box"></span><span class="line" style="width:50%"></span></div>
+        </div>
+        <h3><span class="n">04</span>A plan your team actually executes</h3>
+      </li>
+      <li class="bc c5 rv d2">
+        <div class="viz weekly" aria-hidden="true">
+          <span style="--h:30%"></span><span style="--h:42%"></span><span style="--h:38%"></span><span style="--h:55%"></span><span style="--h:63%"></span><span style="--h:74%"></span><span style="--h:92%"></span>
+        </div>
+        <h3><span class="n">05</span>A simple way to measure progress every week</h3>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. RESULTS -->
+<section class="results cut" id="results">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="eyebrow rv">Results</span>
+        <h2 class="rv d1">Leadership teams that got unstuck.</h2>
+      </div>
+    </div>
+    <div class="quotes">
+      <figure class="q rv" style="margin:0"><blockquote>We've seen more progress in the past 90 days than we have in the past 2 years.</blockquote><cite><b>Rick Luke</b>President, Century A/C Supply</cite></figure>
+      <figure class="q rv d1" style="margin:0"><blockquote>She asks tough questions that help us reach new heights!</blockquote><cite><b>Laura Muniz</b>COO, Winter Pediatric Therapy</cite></figure>
+      <figure class="q rv d2" style="margin:0"><blockquote>Lorie has helped our firm blossom, and I'm so glad I found her.</blockquote><cite><b>Russell Hall, J.D., LL.M.</b>President, Bellaire Probate</cite></figure>
+    </div>
+    <div class="feature dark rv">
+      <div>
+        <span class="eyebrow">Client story</span>
+        <p class="big">Diamond Fiberglass grew from $14M to its $30M goal within five years of starting EOS with Lorie, even after a fire.</p>
+        <cite>Don Porr, Owner</cite>
+      </div>
+      <div class="growth" aria-hidden="true">
+        <div class="bar"><span class="v">$<span data-count="14">14</span>M</span><i></i><small>Start</small></div>
+        <div class="bar"><span class="v">$<span data-count="30">30</span>M</span><i></i><small>Goal reached</small></div>
+      </div>
+    </div>
+    <div class="logos" aria-label="Clients">
+      <div class="track">
+        <span>STBP</span><span>Century 2</span><span>Allstate</span><span>Paradigm</span><span>JAAM</span><span>CHD</span><span>Haeggquist &amp; Eck LLP</span><span>Prime Time</span><span>Vita-Pakt</span><span>Taylor Trim</span>
+        <span aria-hidden="true">STBP</span><span aria-hidden="true">Century 2</span><span aria-hidden="true">Allstate</span><span aria-hidden="true">Paradigm</span><span aria-hidden="true">JAAM</span><span aria-hidden="true">CHD</span><span aria-hidden="true">Haeggquist &amp; Eck LLP</span><span aria-hidden="true">Prime Time</span><span aria-hidden="true">Vita-Pakt</span><span aria-hidden="true">Taylor Trim</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. WORKSHOP & SPEAKING -->
+<section class="beyond cut">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow rv">Beyond EOS</span></div>
+    <div class="cards2">
+      <article class="bcard rv" id="workshop">
+        <div class="media call"><img src="assets/workshop-virtual.jpg" alt="Lorie Clements leading a virtual workshop on a video call with five business leaders" loading="lazy"><span class="ai-tag">Mockup · replace with real photo</span></div>
+        <div class="in">
+          <span class="tag">Workshop</span>
+          <h3>How to Be a Great Boss Workshop</h3>
+          <p>A full-day, small-group workshop for leaders who already know EOS. Learn 5 leadership and 5 management practices, plus simple tools to communicate, coach and set clear expectations.</p>
+          <a href="#contact" class="btn btn-dark btn-sm">Join the Waitlist <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        </div>
+      </article>
+      <article class="bcard rv d1" id="speaking">
+        <div class="media"><img src="assets/speaking-back.jpg" alt="Speaker seen from behind, addressing a full conference audience" loading="lazy" style="object-position:50% 30%"><span class="ai-tag">AI mockup · replace with real photo</span></div>
+        <div class="in">
+          <span class="tag">Speaking</span>
+          <h3>Speaking</h3>
+          <p>50+ keynotes for audiences from 25 to 2,500, from the EOS Worldwide Conference to Rice University and the LA Small Business Expo. Practical tools your audience can use the next morning.</p>
+          <a href="#contact" class="btn btn-dark btn-sm">Book Lorie to Speak <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 10. EXIT PLANNING -->
+<section class="exit">
+  <div class="wrap box rv">
+    <div>
+      <span class="eyebrow">When you're ready for what's next</span>
+      <h2>Exit on your terms and timeline.</h2>
+    </div>
+    <div>
+      <p>As a former CFO and Certified Exit Planning Advisor, Lorie helps owners build value and reduce risk, whether you plan to keep growing for years or start preparing for a sale. A business that runs on EOS is already a business buyers want.</p>
+      <a href="#contact" class="link-arrow">Ask Lorie about exit planning <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- 11. FINAL CTA -->
+<section class="final cut" id="contact">
+  <div class="wrap">
+    <img class="rabbit rv" src="assets/rabbit.png" alt="" aria-hidden="true">
+    <h2 class="rv d1">Ready to stop firefighting?</h2>
+    <p class="rv d2">Schedule a call with Lorie and find out if EOS is the right fit for your leadership team.</p>
+    <a href="mailto:lorie@thespringboardsolution.com" class="btn btn-dark rv d3">Schedule Your Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <div class="contact-line rv d4"><a href="tel:+18583538000">858.353.8000</a><span aria-hidden="true">·</span><a href="mailto:lorie@thespringboardsolution.com">lorie@thespringboardsolution.com</a></div>
+  </div>
+</section>
+</main>
+
+<!-- 12. FOOTER -->
+<footer class="ftr cut">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <img class="flogo" src="assets/logo.png" alt="Springboard Solutions">
+        <p class="intro">Springboard Solutions · Lorie Clements, Expert EOS Implementer®</p>
+        <div class="actions">
+          <a href="#contact" class="btn btn-primary">Schedule Your Call</a>
+        </div>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul class="navcols"><li><a href="#about">About</a></li><li><a href="#speaking">Speaking</a></li><li><a href="#eos">EOS</a></li><li><a href="#contact">Contact</a></li><li><a href="#workshop">Workshop</a></li></ul>
+      </div>
+      <div>
+        <h4>Connect With Us</h4>
+        <ul class="contact">
+          <li>San Diego &amp; San Clemente, CA · Virtual nationwide</li>
+          <li><a href="mailto:lorie@thespringboardsolution.com">lorie@thespringboardsolution.com</a></li>
+          <li><a href="tel:+18583538000">858.353.8000</a></li>
+        </ul>
+        <div class="social"><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></div>
+      </div>
+    </div>
+    <div class="base">
+      <span>© 2026 Springboard Solutions. All rights reserved.</span>
+      <nav aria-label="Legal"><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a></nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const hdr = document.querySelector('.hdr');
+  const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 20);
+  onScroll(); addEventListener('scroll', onScroll, {passive:true});
+
+  // mobile menu
+  const mnav = document.querySelector('.mnav'), burger = document.querySelector('.burger');
+  const setMenu = open => { mnav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); mnav.setAttribute('aria-hidden', !open); document.body.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(true));
+  mnav.querySelector('.close').addEventListener('click', () => setMenu(false));
+  mnav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // statement: words darken one by one as the reader scrolls through it
+  document.querySelectorAll('[data-split]').forEach(el => {
+    const wrapWords = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.append(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) wrapWords(n);
+    });
+    wrapWords(el);
+    const words = [...el.querySelectorAll('.w')];
+    if (reduce) { words.forEach(w => w.classList.add('on')); return; }
+    const update = () => {
+      const r = el.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(Math.max((vh * .85 - r.top) / (vh * .85 - vh * .35 + r.height * .5), 0), 1);
+      const n = Math.round(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('on', i < n));
+    };
+    update(); addEventListener('scroll', update, {passive:true}); addEventListener('resize', update);
+  });
+
+  // count up
+  const countUp = el => {
+    const end = +el.dataset.count, suffix = el.dataset.suffix || '', dur = 1800, t0 = performance.now();
+    const fmt = n => n.toLocaleString('en-US') + suffix;
+    if (reduce) { el.textContent = fmt(end); return; }
+    const tick = t => { const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 4); el.textContent = fmt(Math.round(end * e)); if (p < 1) requestAnimationFrame(tick); };
+    el.textContent = fmt(0); requestAnimationFrame(tick);
+  };
+
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const el = en.target;
+    el.classList.add('in');
+    if (el.dataset.count) countUp(el);
+    io.unobserve(el);
+  }), {threshold: .2, rootMargin: '0px 0px -40px 0px'});
+
+  document.querySelectorAll('.rv, .stairs, .growth, [data-count]').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
