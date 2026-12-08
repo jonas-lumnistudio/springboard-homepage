@@ -202,11 +202,11 @@ section{position:relative;padding-block:var(--pad)}
 .bc.in .vision i{transform:translate(calc(var(--x)*.22),calc(var(--y)*.22))}
 /* 03 goals */
 .goals{display:flex;flex-direction:column;justify-content:center;gap:18px}
-.track{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.track b{display:block;height:100%;width:0;border-radius:99px;background:var(--grad);transition:width 1.3s var(--ease)}
-.track.long b{background:rgba(255,255,255,.55)}
-.bc.in .track b{width:var(--w)}
-.track:nth-child(2) b{transition-delay:.15s}.track:nth-child(3) b{transition-delay:.3s}
+.gtrack{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gtrack b{display:block;height:100%;width:0;border-radius:99px;background:var(--grad);transition:width 1.3s var(--ease)}
+.gtrack.long b{background:rgba(255,255,255,.55)}
+.bc.in .gtrack b{width:var(--w)}
+.gtrack:nth-child(2) b{transition-delay:.15s}.gtrack:nth-child(3) b{transition-delay:.3s}
 /* 04 plan */
 .plan{display:flex;flex-direction:column;justify-content:center;gap:16px}
 .todo{display:flex;align-items:center;gap:14px}
@@ -494,9 +494,9 @@ section{position:relative;padding-block:var(--pad)}
       </li>
       <li class="bc c3 rv">
         <div class="viz goals" aria-hidden="true">
-          <div class="track"><b style="--w:82%"></b></div>
-          <div class="track"><b style="--w:58%"></b></div>
-          <div class="track long"><b style="--w:34%"></b></div>
+          <div class="gtrack"><b style="--w:82%"></b></div>
+          <div class="gtrack"><b style="--w:58%"></b></div>
+          <div class="gtrack long"><b style="--w:34%"></b></div>
         </div>
         <h3><span class="n">03</span>Short-term and long-term goals everyone owns</h3>
       </li>
